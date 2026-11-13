@@ -12,6 +12,7 @@
 - Agregar una compañía: valor nuevo en `Carrier`, una clase que implemente `UsageProvider` con sus pruebas, la rama en `UsageRepository.defaultProvider` (el `when` no compila si falta) y su botón en `activity_main.xml` + `MainActivity.carrierButtons`.
 - `android-app/app`: widget, pantallas, almacenamiento cifrado y WorkManager. Pruebas de humo con Robolectric: `./gradlew :app:testDebugUnitTest`.
 - `docs/`: referencia de las APIs (Telcel: bloques Wave B2F y validación de endpoints; otras compañías: `carriers-api.md`).
+- `ios-app/`: versión iOS (Swift/SwiftUI + WidgetKit). Núcleo en el paquete `MisDatosCore` (pruebas: `cd ios-app/MisDatosCore && swift test`); proyecto generado con XcodeGen desde `project.yml`. Mismas reglas de sesión: revocar el SSO siempre y consultas una por una (`UsageRepository`).
 - CI: `.github/workflows/android-apk.yml` compila el APK y publica los errores como anotaciones.
 
 ## Flujo de Trabajo si Telcel cambia su API

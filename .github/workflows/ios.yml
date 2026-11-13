@@ -1,0 +1,17 @@
+name: iOS
+on:
+  push:
+    paths: ["ios-app/**", ".github/workflows/ios.yml"]
+  pull_request:
+    paths: ["ios-app/**"]
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pruebas del núcleo (XCTest en macOS)
+        working-directory: ios-app/MisDatosCore
+        run: swift test
+      - name: Compilar app + widget (sin firmar)
+        working-directory: ios-app
+        run: xcodebuild -project MisDatosMX.xcodeproj -scheme MisDatosMX -destination 'generic/platform=iOS' build CODE_SIGNING_ALLOWED=NO

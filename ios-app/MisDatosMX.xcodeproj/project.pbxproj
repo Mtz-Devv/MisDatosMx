@@ -1,0 +1,570 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0350995D548D325E8297423A /* MisDatosCore in Frameworks */ = {isa = PBXBuildFile; productRef = 1DF2BF9BDC2079FC494A4A2B /* MisDatosCore */; };
+		285246CC7E4EE61321A9FD7E /* BackgroundsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8BEB10CC251545F3F02698C /* BackgroundsView.swift */; };
+		2A9423261393701DD1212448 /* BackgroundStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84201EB9B74CFA4004D7BEF3 /* BackgroundStore.swift */; };
+		36833A09E8E4E81A2346A0D6 /* LinesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF55C0F04C54F6FF0B7BB192 /* LinesView.swift */; };
+		5B2C74E8A36CF01A33E1E8D2 /* LineDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47675DACFC42A6F759FE89EE /* LineDetailView.swift */; };
+		65BF6269547D4902435E8394 /* LineEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 477782285D3E334BDB814B01 /* LineEditorView.swift */; };
+		66FB54E5D7DD81F0B32463C9 /* MisDatosWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89F402DDEC4F1BAFA23E4C89 /* MisDatosWidget.swift */; };
+		6D70D374DC31712E42F976A8 /* BackgroundStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84201EB9B74CFA4004D7BEF3 /* BackgroundStore.swift */; };
+		6F86F022B4D86B09ED4A71FB /* MisDatosApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D71984E6C5BD36D3F644C1C0 /* MisDatosApp.swift */; };
+		A3EFFDABFE99A1FE9C60291C /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9769F1F433A637F4BBB9FE53 /* Palette.swift */; };
+		B449DAE2B874F7E131EB81A4 /* WidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AE7809FB73112ECA7DDFAB3 /* WidgetIntents.swift */; };
+		BA05DCCF378BB361C1610270 /* WidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AE7809FB73112ECA7DDFAB3 /* WidgetIntents.swift */; };
+		BB5D133D68A585C4B5F50F7E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D97142795DC5074015FD48C4 /* Assets.xcassets */; };
+		C7F7062A9C16FEEFE11DB92A /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9769F1F433A637F4BBB9FE53 /* Palette.swift */; };
+		D4D3AF36CE2364674B6A9D30 /* MisDatosWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 06CCD78D13ABDA236E625F76 /* MisDatosWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		D4EAFFA1EDF994332512974F /* MisDatosCore in Frameworks */ = {isa = PBXBuildFile; productRef = 3BFBBFC08708084E7E4C02C6 /* MisDatosCore */; };
+		E10F90595D5DF1D6DD075375 /* MovistarLoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B91B5A48EFDD2DF600503B1 /* MovistarLoginView.swift */; };
+		E1A5194E77716C9B15B1E366 /* UsageViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17D1988D35842ACB46339600 /* UsageViews.swift */; };
+		E23B7550A749ECEA188AB71E /* UsageViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17D1988D35842ACB46339600 /* UsageViews.swift */; };
+		E933DDFA174D1BE404F52C83 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BBAFFC12EAC4CD88D96E0FFB /* SwiftUI.framework */; };
+		F164D0DCEBA18F8464594E5E /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 800EA1CF0D863407A512787B /* WidgetKit.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		EA0E4EA60AD919E63DB227D2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 541924C38F0DE777E961BCD4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 42E949FBAC6310929BEECC77;
+			remoteInfo = MisDatosWidgetExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		B46F1E9E3B5C13498E7C6C0C /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				D4D3AF36CE2364674B6A9D30 /* MisDatosWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		06CCD78D13ABDA236E625F76 /* MisDatosWidgetExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = MisDatosWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		17D1988D35842ACB46339600 /* UsageViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageViews.swift; sourceTree = "<group>"; };
+		47675DACFC42A6F759FE89EE /* LineDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineDetailView.swift; sourceTree = "<group>"; };
+		477782285D3E334BDB814B01 /* LineEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineEditorView.swift; sourceTree = "<group>"; };
+		5AE7809FB73112ECA7DDFAB3 /* WidgetIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetIntents.swift; sourceTree = "<group>"; };
+		7B91B5A48EFDD2DF600503B1 /* MovistarLoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovistarLoginView.swift; sourceTree = "<group>"; };
+		800EA1CF0D863407A512787B /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		84201EB9B74CFA4004D7BEF3 /* BackgroundStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundStore.swift; sourceTree = "<group>"; };
+		89F402DDEC4F1BAFA23E4C89 /* MisDatosWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MisDatosWidget.swift; sourceTree = "<group>"; };
+		9769F1F433A637F4BBB9FE53 /* Palette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palette.swift; sourceTree = "<group>"; };
+		BBAFFC12EAC4CD88D96E0FFB /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		BF55C0F04C54F6FF0B7BB192 /* LinesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinesView.swift; sourceTree = "<group>"; };
+		D62DCAD097369BC53D2D7906 /* MisDatosCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MisDatosCore; path = MisDatosCore; sourceTree = SOURCE_ROOT; };
+		D71984E6C5BD36D3F644C1C0 /* MisDatosApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MisDatosApp.swift; sourceTree = "<group>"; };
+		D97142795DC5074015FD48C4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		DFB292231F02B44FED1094F6 /* MisDatosMX.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MisDatosMX.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E8BEB10CC251545F3F02698C /* BackgroundsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundsView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A53FC3EEACD102B736A9EB6C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D4EAFFA1EDF994332512974F /* MisDatosCore in Frameworks */,
+				F164D0DCEBA18F8464594E5E /* WidgetKit.framework in Frameworks */,
+				E933DDFA174D1BE404F52C83 /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CB63924CF9ED75639441B705 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0350995D548D325E8297423A /* MisDatosCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2868BED0258478AE7CD519CA /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				DFB292231F02B44FED1094F6 /* MisDatosMX.app */,
+				06CCD78D13ABDA236E625F76 /* MisDatosWidgetExtension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		4AD3149B1DA0FA0EE69F321C /* App */ = {
+			isa = PBXGroup;
+			children = (
+				E8BEB10CC251545F3F02698C /* BackgroundsView.swift */,
+				47675DACFC42A6F759FE89EE /* LineDetailView.swift */,
+				477782285D3E334BDB814B01 /* LineEditorView.swift */,
+				BF55C0F04C54F6FF0B7BB192 /* LinesView.swift */,
+				D71984E6C5BD36D3F644C1C0 /* MisDatosApp.swift */,
+				7B91B5A48EFDD2DF600503B1 /* MovistarLoginView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		57ED508900DA959A52CB19FC /* Widget */ = {
+			isa = PBXGroup;
+			children = (
+				89F402DDEC4F1BAFA23E4C89 /* MisDatosWidget.swift */,
+			);
+			path = Widget;
+			sourceTree = "<group>";
+		};
+		5ECFE99E686E79EAED168CBE /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				BBAFFC12EAC4CD88D96E0FFB /* SwiftUI.framework */,
+				800EA1CF0D863407A512787B /* WidgetKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		8521FFD64DD470704341AE90 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				D62DCAD097369BC53D2D7906 /* MisDatosCore */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		9FA72B6079F5F44CA9C9C1C1 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				84201EB9B74CFA4004D7BEF3 /* BackgroundStore.swift */,
+				9769F1F433A637F4BBB9FE53 /* Palette.swift */,
+				17D1988D35842ACB46339600 /* UsageViews.swift */,
+				5AE7809FB73112ECA7DDFAB3 /* WidgetIntents.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		A02C1616C3D3D67CA4A0480D = {
+			isa = PBXGroup;
+			children = (
+				4AD3149B1DA0FA0EE69F321C /* App */,
+				EFC1EB74BDEC29EE6A740643 /* Config */,
+				8521FFD64DD470704341AE90 /* Packages */,
+				9FA72B6079F5F44CA9C9C1C1 /* Shared */,
+				57ED508900DA959A52CB19FC /* Widget */,
+				5ECFE99E686E79EAED168CBE /* Frameworks */,
+				2868BED0258478AE7CD519CA /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		EFC1EB74BDEC29EE6A740643 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				D97142795DC5074015FD48C4 /* Assets.xcassets */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		02856672412797919DED9D4D /* MisDatosMX */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A581AF4BB728D735E95EDC8E /* Build configuration list for PBXNativeTarget "MisDatosMX" */;
+			buildPhases = (
+				3B18EAF22BDBD651DD49D51D /* Sources */,
+				29BBA52EA4F9EA735D8719FD /* Resources */,
+				CB63924CF9ED75639441B705 /* Frameworks */,
+				B46F1E9E3B5C13498E7C6C0C /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				380EA2921049BE98A95092D5 /* PBXTargetDependency */,
+			);
+			name = MisDatosMX;
+			packageProductDependencies = (
+				1DF2BF9BDC2079FC494A4A2B /* MisDatosCore */,
+			);
+			productName = MisDatosMX;
+			productReference = DFB292231F02B44FED1094F6 /* MisDatosMX.app */;
+			productType = "com.apple.product-type.application";
+		};
+		42E949FBAC6310929BEECC77 /* MisDatosWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F59DF603C0D560FB79B0332E /* Build configuration list for PBXNativeTarget "MisDatosWidgetExtension" */;
+			buildPhases = (
+				A38F35F8E76D3A71F4A2FB0E /* Sources */,
+				A53FC3EEACD102B736A9EB6C /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MisDatosWidgetExtension;
+			packageProductDependencies = (
+				3BFBBFC08708084E7E4C02C6 /* MisDatosCore */,
+			);
+			productName = MisDatosWidgetExtension;
+			productReference = 06CCD78D13ABDA236E625F76 /* MisDatosWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		541924C38F0DE777E961BCD4 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					02856672412797919DED9D4D = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					42E949FBAC6310929BEECC77 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 62BA50EC62490F79DF46F876 /* Build configuration list for PBXProject "MisDatosMX" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = A02C1616C3D3D67CA4A0480D;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				AF35C0FA2E79DE2A8E606608 /* XCLocalSwiftPackageReference "MisDatosCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 2868BED0258478AE7CD519CA /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				02856672412797919DED9D4D /* MisDatosMX */,
+				42E949FBAC6310929BEECC77 /* MisDatosWidgetExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		29BBA52EA4F9EA735D8719FD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB5D133D68A585C4B5F50F7E /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		3B18EAF22BDBD651DD49D51D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2A9423261393701DD1212448 /* BackgroundStore.swift in Sources */,
+				285246CC7E4EE61321A9FD7E /* BackgroundsView.swift in Sources */,
+				5B2C74E8A36CF01A33E1E8D2 /* LineDetailView.swift in Sources */,
+				65BF6269547D4902435E8394 /* LineEditorView.swift in Sources */,
+				36833A09E8E4E81A2346A0D6 /* LinesView.swift in Sources */,
+				6F86F022B4D86B09ED4A71FB /* MisDatosApp.swift in Sources */,
+				E10F90595D5DF1D6DD075375 /* MovistarLoginView.swift in Sources */,
+				A3EFFDABFE99A1FE9C60291C /* Palette.swift in Sources */,
+				E23B7550A749ECEA188AB71E /* UsageViews.swift in Sources */,
+				BA05DCCF378BB361C1610270 /* WidgetIntents.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A38F35F8E76D3A71F4A2FB0E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6D70D374DC31712E42F976A8 /* BackgroundStore.swift in Sources */,
+				66FB54E5D7DD81F0B32463C9 /* MisDatosWidget.swift in Sources */,
+				C7F7062A9C16FEEFE11DB92A /* Palette.swift in Sources */,
+				E1A5194E77716C9B15B1E366 /* UsageViews.swift in Sources */,
+				B449DAE2B874F7E131EB81A4 /* WidgetIntents.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		380EA2921049BE98A95092D5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 42E949FBAC6310929BEECC77 /* MisDatosWidgetExtension */;
+			targetProxy = EA0E4EA60AD919E63DB227D2 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		14168AC157BF52DF4C3820BA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/Widget.entitlements;
+				INFOPLIST_FILE = "Config/Widget-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_PREFIX).widget";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		72623068D413164CB29A42E6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				APP_GROUP_ID = "group.$(APP_ID_PREFIX)";
+				APP_ID_PREFIX = mx.misdatos.ios;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.6.2;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		732B3B0CE5B4216496EEA13E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/App.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = "Config/App-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_PREFIX)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		81867026433E0CA932DF35CE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				APP_GROUP_ID = "group.$(APP_ID_PREFIX)";
+				APP_ID_PREFIX = mx.misdatos.ios;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.6.2;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		9415058875C3F4B107933D40 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/Widget.entitlements;
+				INFOPLIST_FILE = "Config/Widget-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_PREFIX).widget";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E07F395AA9D3F4EEE9B94573 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/App.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = "Config/App-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_PREFIX)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		62BA50EC62490F79DF46F876 /* Build configuration list for PBXProject "MisDatosMX" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				72623068D413164CB29A42E6 /* Debug */,
+				81867026433E0CA932DF35CE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A581AF4BB728D735E95EDC8E /* Build configuration list for PBXNativeTarget "MisDatosMX" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E07F395AA9D3F4EEE9B94573 /* Debug */,
+				732B3B0CE5B4216496EEA13E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F59DF603C0D560FB79B0332E /* Build configuration list for PBXNativeTarget "MisDatosWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9415058875C3F4B107933D40 /* Debug */,
+				14168AC157BF52DF4C3820BA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		AF35C0FA2E79DE2A8E606608 /* XCLocalSwiftPackageReference "MisDatosCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = MisDatosCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1DF2BF9BDC2079FC494A4A2B /* MisDatosCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MisDatosCore;
+		};
+		3BFBBFC08708084E7E4C02C6 /* MisDatosCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MisDatosCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 541924C38F0DE777E961BCD4 /* Project object */;
+}

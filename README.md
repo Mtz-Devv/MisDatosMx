@@ -5,6 +5,9 @@ Widget nativo de Android (Kotlin) que muestra en la pantalla de inicio los **GB 
 > [!WARNING]
 > **App no oficial.** Usa los mismos servicios que la web de cada compañía. Si alguna los cambia, el widget dejará de actualizarse para esa compañía.
 
+> [!TIP]
+> **¿Tienes iPhone?** Hay una versión nativa en Swift/SwiftUI con widget (incluye **AT&T**): ver [`ios-app/README.md`](ios-app/README.md).
+
 ## 📲 Descargar
 
 <p align="center">
