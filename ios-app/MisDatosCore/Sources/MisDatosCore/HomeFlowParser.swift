@@ -3,7 +3,11 @@ import Foundation
 /// Convierte la respuesta de `api/components/flow/home` (Wave B2F) en un `UsageEntry`.
 /// Recorre todo el árbol, indexa los `config` por `id` y busca por nombre. Ver docs/telcel-api.md.
 public enum HomeFlowParser {
-    static let planNamePrefix = "tabs-plans-v2-plan-name-"
+    static let bucketPrefixes = [
+        "tabs-plans-v2-plan-name-",
+        "tabs-plans-v2-total-data-value-",
+        "tabs-plans-v2-usage-chart-",
+    ]
     static let defaultDaysLeft = 28
 
     public static func parse(_ data: Data, now: Date = Date(), zone: TimeZone = .current) throws -> UsageEntry {
@@ -12,12 +16,20 @@ public enum HomeFlowParser {
         }
         var byId: [String: [String: Any]] = [:]
         var suffixes: [String] = []
-        index(root, &byId, &suffixes)
+        var webSuffixes: [String] = []
+        index(root, &byId, &suffixes, &webSuffixes)
 
-        var ordered = suffixes.sorted(by: naturalLess)
-        if ordered.isEmpty { ordered = ["0-0-0"] }
+        let active = suffixes.isEmpty ? webSuffixes : suffixes
+        var ordered = active.sorted(by: naturalLess)
+        if ordered.isEmpty { ordered = ["0-0-0", "web-0-0-0"] }
         let buckets = dropSupersededPromos(ordered.compactMap { parseBucket($0, byId) })
-        if buckets.isEmpty { throw CarrierError.carrier("Respuesta sin bolsas de datos") }
+        if buckets.isEmpty {
+            if let rootObj = root as? [String: Any],
+               let msg = rootObj.str("message") ?? rootObj.str("error"), !msg.isEmpty {
+                throw CarrierError.carrier(msg)
+            }
+            throw CarrierError.carrier("Respuesta sin bolsas de datos")
+        }
 
         // Los días restantes vienen como texto ("Faltan 9 días") en la primera bolsa que lo tenga.
         let daysLeft = buckets.lazy.compactMap { daysFromCutoffMessage(byId["tabs-plans-v2-limited-cutoff-message-\($0.id)"]) }.first
@@ -45,22 +57,37 @@ public enum HomeFlowParser {
         return buckets.filter { isBase($0) || $0.availableMB > 0 || !hasActivePromo }
     }
 
-    private static func index(_ node: Any, _ byId: inout [String: [String: Any]], _ suffixes: inout [String]) {
+    private static func index(_ node: Any, _ byId: inout [String: [String: Any]], _ suffixes: inout [String], _ webSuffixes: inout [String]) {
         if let obj = node as? [String: Any] {
             if let id = obj["id"] as? String, let config = obj["config"] as? [String: Any] {
                 byId[id] = config
-                if id.hasPrefix(planNamePrefix) {
-                    let sfx = String(id.dropFirst(planNamePrefix.count))
-                    if !sfx.isEmpty, sfx.allSatisfy({ $0.isASCIIDigitChar || $0 == "-" }), !suffixes.contains(sfx) {
-                        suffixes.append(sfx)
+                for prefix in bucketPrefixes where id.hasPrefix(prefix) {
+                    let raw = String(id.dropFirst(prefix.count))
+                    if let (isWeb, sfx) = validSuffix(raw) {
+                        if isWeb {
+                            if !webSuffixes.contains(sfx) { webSuffixes.append(sfx) }
+                        } else {
+                            if !suffixes.contains(sfx) { suffixes.append(sfx) }
+                        }
                     }
+                    break
                 }
             }
             // Orden estable para que el resultado no dependa del orden del diccionario.
-            for key in obj.keys.sorted() { index(obj[key]!, &byId, &suffixes) }
+            for key in obj.keys.sorted() { index(obj[key]!, &byId, &suffixes, &webSuffixes) }
         } else if let arr = node as? [Any] {
-            for child in arr { index(child, &byId, &suffixes) }
+            for child in arr { index(child, &byId, &suffixes, &webSuffixes) }
         }
+    }
+
+    /// Acepta "0-0-0", "0-1-0", "web-0-0-0", etc. (segmentos numéricos separados por "-").
+    private static func validSuffix(_ raw: String) -> (isWeb: Bool, suffix: String)? {
+        let isWeb = raw.hasPrefix("web-")
+        let body = isWeb ? String(raw.dropFirst(4)) : raw
+        guard !body.isEmpty else { return nil }
+        let parts = body.split(separator: "-", omittingEmptySubsequences: false)
+        guard !parts.isEmpty, parts.allSatisfy({ !$0.isEmpty && $0.allSatisfy(\.isASCIIDigitChar) }) else { return nil }
+        return (isWeb, raw)
     }
 
     /// nil si la bolsa está vacía (total y disponible en 0).

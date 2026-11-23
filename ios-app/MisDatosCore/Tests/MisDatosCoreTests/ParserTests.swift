@@ -109,9 +109,35 @@ final class HomeFlowParserTests: XCTestCase {
         XCTAssertEqual(["0-10-0", "0-1-0", "0-0-0"].sorted(by: HomeFlowParser.naturalLess), ["0-0-0", "0-1-0", "0-10-0"])
     }
 
+    func testWebSuffixesAreParsed() throws {
+        let json = """
+        {"blocks":{"id":"root","children":[
+          {"id":"text-plan-name","config":{"value":"Plan Web Inventado"}},
+          {"id":"plan-details-row-template-col-2-web-0-0","config":{"value":"28 de octubre"}},
+          {"id":"tabs-plans-v2-limited-cutoff-message-web-0-0-0","config":{"segments":[{"text":"Faltan 5 días"}]}},
+          {"id":"tabs-plans-v2-plan-name-web-0-0-0","config":{"value":"Datos de mi plan"}},
+          {"id":"tabs-plans-v2-total-data-value-web-0-0-0","config":{"value":"8"}},
+          {"id":"tabs-plans-v2-total-data-unit-web-0-0-0","config":{"value":"GB"}},
+          {"id":"tabs-plans-v2-available-data-value-web-0-0-0","config":{"value":"3"}},
+          {"id":"tabs-plans-v2-available-data-unit-web-0-0-0","config":{"value":"GB"}},
+          {"id":"tabs-plans-v2-used-data-value-web-0-0-0","config":{"value":"5"}},
+          {"id":"tabs-plans-v2-used-data-unit-web-0-0-0","config":{"value":"GB"}}
+        ]}}
+        """
+        let e = try HomeFlowParser.parse(Data(json.utf8), now: fixedNow, zone: utc)
+        XCTAssertEqual(e.buckets.map(\.id), ["web-0-0-0"])
+        XCTAssertEqual(e.totalMB, 8000)
+        XCTAssertEqual(e.availableMB, 3000)
+        XCTAssertEqual(e.daysLeft, 5)
+        XCTAssertEqual(e.cutoffDate, "28 de octubre")
+    }
+
     func testEmptyThrows() {
         XCTAssertThrowsError(try HomeFlowParser.parse(Data("{}".utf8)))
         XCTAssertThrowsError(try HomeFlowParser.parse(Data("no json".utf8)))
+        XCTAssertThrowsError(try HomeFlowParser.parse(Data(#"{"message":"Línea sin plan activo"}"#.utf8))) {
+            XCTAssertEqual(($0 as? CarrierError)?.errorDescription, "Línea sin plan activo")
+        }
     }
 }
 
@@ -137,6 +163,22 @@ final class BaitParserTests: XCTestCase {
         XCTAssertEqual(e.mbPerGb, 1024)
         XCTAssertEqual(e.planName, "Mi Bait") // SocialMedia ilimitado no cuenta
         XCTAssertEqual(e.remainingText, "21.00 GB")
+    }
+
+    func testLegacyConsumoSchema() throws {
+        let json = """
+        {"success":true,"proxima_recarga":"15/11/2026","esIlimitado":false,"consumo":[
+          {"nombre":"datosVelocidadNormal","mb_totales":10240,"mb_usados":2048,"mb_disponibles":8192},
+          {"nombre":"datosVelocidadReducida","mb_totales":5120,"mb_usados":0,"mb_disponibles":5120},
+          {"nombre":"minutos","min_disponibles":100}
+        ]}
+        """
+        let e = try BaitParser.parse(Data(json.utf8), now: fixedNow, zone: utc)
+        XCTAssertEqual(e.totalMB, 15360)
+        XCTAssertEqual(e.availableMB, 13312)
+        XCTAssertEqual(e.consumedMB, 2048)
+        XCTAssertEqual(e.cutoffDate, "15 de noviembre")
+        XCTAssertEqual(e.daysLeft, 27)
     }
 
     func testFailureMessage() {

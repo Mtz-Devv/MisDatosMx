@@ -168,13 +168,36 @@ final class TelcelClientTests: XCTestCase {
 }
 
 final class BaitAndMovistarClientTests: XCTestCase {
-    func testBaitRequest() async throws {
+    func testBaitLoginConsumoAndLogout() async throws {
         let http = FakeHTTP()
-        http.routes = ["/api/core/q/dn/5512345678/get/consumption": (200, BaitParserTests.fixture, [:])]
+        http.routes = [
+            "/conn/page/api/bait/api/aplicacion/acceso": (200, #"{"success":true,"access":"tok-bait-inventado"}"#, [:]),
+            "/conn/page/api/app/consumoV3": (200, BaitParserTests.fixture, [:]),
+        ]
         let e = try await BaitClient(baseURL: URL(string: "https://fake")!, http: http, clock: { fixedNow })
-            .fetchUsage(phone: "5512345678", password: nil)
+            .fetchUsage(phone: "5512345678", password: "pass-inventada")
         XCTAssertEqual(e.totalMB, 25600)
-        XCTAssertEqual(http.requests[0].value(forHTTPHeaderField: "x-ord-service"), BaitClient.ordServiceKey)
+        XCTAssertEqual(http.paths(), [
+            "/conn/page/api/bait/api/aplicacion/acceso",
+            "/conn/page/api/app/consumoV3",
+            "/conn/page/api/bait/api/aplicacion/acceso",
+        ])
+        XCTAssertEqual(http.requests[1].value(forHTTPHeaderField: "ordServicio"), BaitClient.ordenarisKey)
+        let logoutBody = JSON.object(http.requests[2].httpBody!)
+        XCTAssertEqual(logoutBody?.str("operacion"), "logout")
+        XCTAssertEqual(logoutBody?.str("access"), "tok-bait-inventado")
+    }
+
+    func testBaitMissingPasswordIsInvalidCredentials() async {
+        let http = FakeHTTP()
+        do {
+            _ = try await BaitClient(baseURL: URL(string: "https://fake")!, http: http)
+                .fetchUsage(phone: "5512345678", password: nil)
+            XCTFail("debió fallar")
+        } catch {
+            guard case .invalidCredentials = error as? CarrierError else { return XCTFail("\(error)") }
+        }
+        XCTAssertTrue(http.requests.isEmpty)
     }
 
     func testMovistarExpiredSessionIsNotRetried() async {
@@ -311,7 +334,7 @@ final class RepositoryTests: XCTestCase {
         let gate = Gate()
         let defaults = UserDefaults(suiteName: "test-\(UUID().uuidString)")!
         let accounts = AccountStore(defaults: defaults, secrets: InMemorySecretStore())
-        let ids = try (0..<3).map { try accounts.save(Account(alias: "L\($0)", phone: "551234567\($0)", carrier: .bait), secret: nil).id }
+        let ids = try (0..<3).map { try accounts.save(Account(alias: "L\($0)", phone: "551234567\($0)", carrier: .bait), secret: "pass\($0)").id }
         let repo = UsageRepository(accounts: accounts, cache: UsageCache(defaults: defaults), history: UsageHistoryStore(defaults: defaults),
                                    providers: { _ in SlowProvider(gate: gate) }, processLock: nil)
         await withTaskGroup(of: Void.self) { g in for id in ids { g.addTask { _ = await repo.refresh(id, minAge: 0) } } }
@@ -321,7 +344,7 @@ final class RepositoryTests: XCTestCase {
     func testMissingPasswordIsRejected() {
         let accounts = AccountStore(defaults: UserDefaults(suiteName: "t-\(UUID())")!, secrets: InMemorySecretStore())
         XCTAssertThrowsError(try accounts.save(Account(alias: "a", phone: "5512345678", carrier: .att), secret: ""))
-        XCTAssertNoThrow(try accounts.save(Account(alias: "b", phone: "5512345678", carrier: .bait), secret: nil))
+        XCTAssertThrowsError(try accounts.save(Account(alias: "b", phone: "5512345678", carrier: .bait), secret: ""))
     }
 
     func testMovistarWebPasswordStoredSeparatelyAndDeletedWithAccount() throws {
@@ -341,7 +364,7 @@ final class RepositoryTests: XCTestCase {
         XCTAssertEqual(accounts.webPassword(mov.id), "mi-pass-movistar")
 
         // Si el usuario cambia la línea a otra compañía (ej. Bait), se limpia la contraseña web de Movistar.
-        try accounts.save(Account(id: mov.id, alias: "Mov", phone: "5512345678", carrier: .bait), secret: nil)
+        try accounts.save(Account(id: mov.id, alias: "Mov", phone: "5512345678", carrier: .bait), secret: "pass-bait")
         XCTAssertNil(accounts.webPassword(mov.id))
 
         // Al borrar la línea, se borran ambos del Keychain.

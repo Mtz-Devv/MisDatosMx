@@ -31,8 +31,7 @@ public enum Carrier: String, Codable, CaseIterable, Identifiable, Sendable {
 
     public var credential: CredentialKind {
         switch self {
-        case .telcel, .att: .password
-        case .bait: .none
+        case .telcel, .bait, .att: .password
         case .movistar: .webSession
         }
     }
