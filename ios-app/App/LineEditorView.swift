@@ -43,11 +43,13 @@ struct LineEditorView: View {
                     }
                 case .webSession:
                     Section {
+                        SecureField(account == nil ? "Contraseña de Mi Movistar (opcional, para auto-renovar)" : "Contraseña (vacío = conservar guardada)", text: $password)
+                            .textContentType(.password)
                         Button(movistarToken == nil ? "Iniciar sesión en Movistar" : "Sesión capturada ✓ (volver a iniciar)") {
                             showMovistarLogin = true
                         }
                     } footer: {
-                        Text("Movistar usa reCAPTCHA: inicia sesión una vez en su portal dentro de la app. Si la sesión expira, edita la línea y vuelve a iniciar sesión. (Beta)")
+                        Text("Si escribes tu contraseña se guarda en el Keychain para rellenar y renovar tu sesión automáticamente cuando Movistar la caduque. (Beta)")
                     }
                 }
                 if let error {
@@ -63,7 +65,10 @@ struct LineEditorView: View {
                 }
             }
             .sheet(isPresented: $showMovistarLogin) {
-                MovistarLoginView { token in
+                MovistarLoginView(
+                    phone: phone,
+                    password: password.isEmpty ? (account.flatMap { model.repo.accounts.webPassword($0.id) } ?? "") : password
+                ) { token in
                     movistarToken = token
                     showMovistarLogin = false
                 }
@@ -83,6 +88,15 @@ struct LineEditorView: View {
         guard digits.count == 10 else { error = "Escribe el número a 10 dígitos"; return }
         let item = Account(id: account?.id ?? UUID().uuidString,
                            alias: alias.trimmingCharacters(in: .whitespaces).isEmpty ? "Mi línea" : alias, phone: digits, carrier: carrier)
+        if carrier == .movistar && movistarToken == nil && (account?.carrier != .movistar || model.repo.accounts.secret(item.id) == nil) {
+            if !password.isEmpty {
+                // Escribió su contraseña pero aún no abrió el portal: lo abrimos para que se rellene y capture el token sola.
+                showMovistarLogin = true
+                return
+            }
+            error = "Inicia sesión en Movistar para guardar la línea"
+            return
+        }
         let secret: String? = switch carrier.credential {
         case .password: password
         case .none: nil
@@ -90,7 +104,7 @@ struct LineEditorView: View {
         }
         do {
             saving = true
-            try model.save(item, secret: secret)
+            try model.save(item, secret: secret, webPassword: carrier == .movistar ? password : nil)
             dismiss()
             Task { await model.refresh(item.id) }
         } catch {

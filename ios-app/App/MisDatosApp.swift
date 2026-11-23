@@ -18,7 +18,10 @@ struct MisDatosApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { BackgroundRefresh.schedule() }
-            if phase == .active { model.reload() }
+            if phase == .active {
+                model.reload()
+                Task { await model.renewExpiredMovistarLinesIfNeeded() }
+            }
         }
     }
 }
@@ -42,8 +45,19 @@ final class AppModel: ObservableObject {
     }
 
     func refresh(_ id: String) async {
+        guard !refreshing.contains(id) else { return }
         refreshing.insert(id)
-        let result = await repo.refresh(id, minAge: 0)
+        var result = await repo.refresh(id, minAge: 0)
+        // Si es Movistar y el token `p_id` caducó, intentamos renovarlo una vez en segundo plano (con cooldown)
+        // usando las cookies persistentes del WKWebView y la contraseña guardada en el Keychain.
+        if let account = repo.accounts.get(id), account.carrier == .movistar,
+           repo.cache.lastError(id) == CarrierError.sessionExpired("").shortReason {
+            if let freshToken = await MovistarSilentRelogin.renewToken(accountId: id, phone: account.phone,
+                                                                       password: repo.accounts.webPassword(id)) {
+                try? repo.accounts.updateSecret(id, freshToken)
+                result = await repo.refresh(id, minAge: 0)
+            }
+        }
         refreshing.remove(id)
         messages[id] = result.error
         if result.error == nil, let a = repo.accounts.get(id) { LowDataNotifier.check(a, result.entry) }
@@ -51,13 +65,27 @@ final class AppModel: ObservableObject {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    /// Al abrir la app, si alguna línea de Movistar está marcada con sesión expirada, la renueva sola.
+    func renewExpiredMovistarLinesIfNeeded() async {
+        let expiredReason = CarrierError.sessionExpired("").shortReason
+        for a in accounts where a.carrier == .movistar && !refreshing.contains(a.id) {
+            if repo.cache.lastError(a.id) == expiredReason && MovistarSilentRelogin.canAttempt(accountId: a.id) {
+                await refresh(a.id)
+            }
+        }
+    }
+
     /// Una por una, nunca en paralelo.
     func refreshAll() async {
         for a in accounts { await refresh(a.id) }
     }
 
-    func save(_ account: Account, secret: String?) throws {
+    func save(_ account: Account, secret: String?, webPassword: String? = nil) throws {
         try repo.accounts.save(account, secret: secret)
+        if account.carrier == .movistar {
+            try repo.accounts.saveWebPassword(account.id, webPassword)
+            MovistarSilentRelogin.resetCooldown(accountId: account.id)
+        }
         repo.cache.delete(account.id) // datos de antes ya no aplican (pudo cambiar número o compañía)
         reload()
         WidgetCenter.shared.reloadAllTimelines()
@@ -86,9 +114,17 @@ enum BackgroundRefresh {
             schedule() // siguiente oportunidad
             let work = Task {
                 let repo = UsageRepository.shared
-                let results = await repo.refreshAll(minAge: 25 * 60)
-                for (id, r) in results where r.error == nil {
-                    if let a = repo.accounts.get(id) { LowDataNotifier.check(a, r.entry) }
+                let expiredReason = CarrierError.sessionExpired("").shortReason
+                for a in repo.accounts.list() {
+                    var r = await repo.refresh(a.id, minAge: 25 * 60)
+                    if a.carrier == .movistar && repo.cache.lastError(a.id) == expiredReason {
+                        let pass = repo.accounts.webPassword(a.id)
+                        if let freshToken = await MovistarSilentRelogin.renewToken(accountId: a.id, phone: a.phone, password: pass) {
+                            try? repo.accounts.updateSecret(a.id, freshToken)
+                            r = await repo.refresh(a.id, minAge: 0)
+                        }
+                    }
+                    if r.error == nil { LowDataNotifier.check(a, r.entry) }
                 }
                 WidgetCenter.shared.reloadAllTimelines()
                 task.setTaskCompleted(success: true)

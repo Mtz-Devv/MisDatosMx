@@ -323,4 +323,30 @@ final class RepositoryTests: XCTestCase {
         XCTAssertThrowsError(try accounts.save(Account(alias: "a", phone: "5512345678", carrier: .att), secret: ""))
         XCTAssertNoThrow(try accounts.save(Account(alias: "b", phone: "5512345678", carrier: .bait), secret: nil))
     }
+
+    func testMovistarWebPasswordStoredSeparatelyAndDeletedWithAccount() throws {
+        let accounts = AccountStore(defaults: UserDefaults(suiteName: "t-\(UUID())")!, secrets: InMemorySecretStore())
+        let mov = try accounts.save(Account(alias: "Mov", phone: "5512345678", carrier: .movistar), secret: "p_id_inicial")
+        try accounts.saveWebPassword(mov.id, "mi-pass-movistar")
+        XCTAssertEqual(accounts.secret(mov.id), "p_id_inicial")
+        XCTAssertEqual(accounts.webPassword(mov.id), "mi-pass-movistar")
+
+        // Dejar la contraseña en blanco al editar conserva la anterior.
+        try accounts.saveWebPassword(mov.id, "")
+        XCTAssertEqual(accounts.webPassword(mov.id), "mi-pass-movistar")
+
+        // Al renovar el token `p_id`, la contraseña web sigue intacta.
+        try accounts.updateSecret(mov.id, "p_id_renovado")
+        XCTAssertEqual(accounts.secret(mov.id), "p_id_renovado")
+        XCTAssertEqual(accounts.webPassword(mov.id), "mi-pass-movistar")
+
+        // Si el usuario cambia la línea a otra compañía (ej. Bait), se limpia la contraseña web de Movistar.
+        try accounts.save(Account(id: mov.id, alias: "Mov", phone: "5512345678", carrier: .bait), secret: nil)
+        XCTAssertNil(accounts.webPassword(mov.id))
+
+        // Al borrar la línea, se borran ambos del Keychain.
+        accounts.delete(mov.id)
+        XCTAssertNil(accounts.secret(mov.id))
+        XCTAssertNil(accounts.webPassword(mov.id))
+    }
 }

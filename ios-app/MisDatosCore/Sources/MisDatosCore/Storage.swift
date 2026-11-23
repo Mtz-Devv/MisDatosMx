@@ -116,6 +116,9 @@ public final class AccountStore: @unchecked Sendable {
         try lock.withLock {
             var all = list()
             let previous = all.first { $0.id == account.id }
+            if account.carrier != .movistar {
+                secrets.delete("webpass_\(account.id)") // si cambió de Movistar a otra compañía, limpiamos su contraseña web
+            }
             if !account.carrier.needsSecret {
                 secrets.delete(account.id) // no guardamos nada que no se necesita
             } else if let secret, !secret.isEmpty {
@@ -133,9 +136,22 @@ public final class AccountStore: @unchecked Sendable {
 
     public func updateSecret(_ id: String, _ value: String) throws { try secrets.write(id, value) }
 
+    /// Contraseña opcional de Mi Movistar (en el Keychain, separada del token `p_id`) para renovar la sesión en el WebView sin volver a escribirla.
+    public func webPassword(_ id: String) -> String? { secrets.read("webpass_\(id)") }
+
+    public func saveWebPassword(_ id: String, _ value: String?) throws {
+        guard let value, !value.isEmpty else { return }
+        try secrets.write("webpass_\(id)", value)
+    }
+
+    public func deleteWebPassword(_ id: String) {
+        secrets.delete("webpass_\(id)")
+    }
+
     public func delete(_ id: String) {
         lock.withLock {
             secrets.delete(id)
+            secrets.delete("webpass_\(id)")
             let all = list().filter { $0.id != id }
             defaults.set(try? JSONEncoder().encode(all), forKey: Self.key)
         }

@@ -55,7 +55,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		06CCD78D13ABDA236E625F76 /* MisDatosWidgetExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = MisDatosWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		06CCD78D13ABDA236E625F76 /* MisDatosWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MisDatosWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		17D1988D35842ACB46339600 /* UsageViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageViews.swift; sourceTree = "<group>"; };
 		47675DACFC42A6F759FE89EE /* LineDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineDetailView.swift; sourceTree = "<group>"; };
 		477782285D3E334BDB814B01 /* LineEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineEditorView.swift; sourceTree = "<group>"; };
@@ -67,10 +67,10 @@
 		9769F1F433A637F4BBB9FE53 /* Palette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palette.swift; sourceTree = "<group>"; };
 		BBAFFC12EAC4CD88D96E0FFB /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		BF55C0F04C54F6FF0B7BB192 /* LinesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinesView.swift; sourceTree = "<group>"; };
-		D62DCAD097369BC53D2D7906 /* MisDatosCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MisDatosCore; path = MisDatosCore; sourceTree = SOURCE_ROOT; };
+		D62DCAD097369BC53D2D7906 /* MisDatosCore */ = {isa = PBXFileReference; lastKnownFileType = folder; path = MisDatosCore; sourceTree = SOURCE_ROOT; };
 		D71984E6C5BD36D3F644C1C0 /* MisDatosApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MisDatosApp.swift; sourceTree = "<group>"; };
 		D97142795DC5074015FD48C4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		DFB292231F02B44FED1094F6 /* MisDatosMX.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MisDatosMX.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DFB292231F02B44FED1094F6 /* MisDatosMX.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MisDatosMX.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E8BEB10CC251545F3F02698C /* BackgroundsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -229,11 +229,9 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					02856672412797919DED9D4D = {
-						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 					42E949FBAC6310929BEECC77 = {
-						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -317,6 +315,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Config/Widget.entitlements;
+				DEVELOPMENT_TEAM = 8U4BQVAG2T;
 				INFOPLIST_FILE = "Config/Widget-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -407,6 +406,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Config/App.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = 8U4BQVAG2T;
 				INFOPLIST_FILE = "Config/App-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -486,6 +486,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Config/Widget.entitlements;
+				DEVELOPMENT_TEAM = 8U4BQVAG2T;
 				INFOPLIST_FILE = "Config/Widget-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -505,6 +506,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Config/App.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = 8U4BQVAG2T;
 				INFOPLIST_FILE = "Config/App-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
