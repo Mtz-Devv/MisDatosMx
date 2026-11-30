@@ -251,6 +251,76 @@ final class ATTClientTests: XCTestCase {
         XCTAssertEqual(try CryptoJSAES.decrypt(bearer, passphrase: sk), #""jwt""#)
     }
 
+    func testWebSessionSkipsLoginAndLogoutAndHandlesAmdocsPrepaid() async throws {
+        let sk = "3a3349dae2b56a533a32c604"
+        let authTokenInStorage = try CryptoJSAES.encrypt(JSON.string("jwt-web-session"), passphrase: sk)
+        let sessionSecret = try XCTUnwrap(ATTClient.encodeWebSession(
+            authTokenEncrypted: authTokenInStorage,
+            sessionKey: sk,
+            userInfoJSON: #"{"subscriber_type":99}"#
+        ))
+        XCTAssertTrue(ATTClient.hasValidStoredSession(sessionSecret))
+        XCTAssertFalse(ATTClient.hasValidStoredSession("contraseña-antigua"))
+
+        let http = FakeHTTP()
+        // Doble serialización JSON como el servidor real de AT&T.
+        let balancesInner = #"{"userBalances":[{"ServicePlan":{"ProductRatePlanName":"AT&T Más","remainCutOffDays":"7","allowances":[{"AllowanceID":"1","AllowanceDescription":"Datos","UnitType":"MBytes","Quota":"4096","RemainingQuota":"3072","UtilizedQuota":"1024","Unlimited":"N","EndTime":"2026-10-26T23:59:59"}]}}]}"#
+        let doubleEncrypted = JSON.string(["encrypted_data": try CryptoJSAES.encrypt(JSON.string(balancesInner), passphrase: sk)])
+        http.routes = [
+            "/": (200, "<meta name=\"__sk\" content=\"\(sk)\">", [:]),
+            "/api/users/fetchUserBalances": (200, doubleEncrypted, [:]),
+        ]
+        let e = try await ATTClient(baseURL: URL(string: "https://fake/")!, makeHTTP: { http }, clock: { fixedNow })
+            .fetchUsage(phone: "5512345678", password: sessionSecret)
+        XCTAssertEqual(e.totalMB, 4096)
+        XCTAssertEqual(e.availableMB, 3072)
+        // Solo GET / y POST /api/users/fetchUserBalances: sin /api/auth/login ni /api/auth/logoutWithMigration.
+        XCTAssertEqual(http.paths(), ["/", "/api/users/fetchUserBalances"])
+        let sentBody = try XCTUnwrap(ATTClient.decodeResponse(http.requests[1].httpBody!, key: sk))
+        // Amdocs prepago (99) envía subscriber_type = "postpaid".
+        XCTAssertEqual(sentBody.str("subscriber_type"), "postpaid")
+    }
+
+    func testComparteloFetchesSmartLimitGetShareWhenServicePlanHasNoDataAllowances() async throws {
+        let sk = "3a3349dae2b56a533a32c604"
+        let authTokenInStorage = try CryptoJSAES.encrypt(JSON.string("jwt-compartelo"), passphrase: sk)
+        let sessionSecret = try XCTUnwrap(ATTClient.encodeWebSession(
+            authTokenEncrypted: authTokenInStorage,
+            sessionKey: sk,
+            userInfoJSON: #"{"subscriber_type":2}"#
+        ))
+        let http = FakeHTTP()
+        let servicePlanOnlyVoice = #"{"userBalances":[{"ServicePlan":{"ProductRatePlanName":"AT&T Compártelo","ProductRatePlanID":"999","remainCutOffDays":"14","allowances":[{"AllowanceID":"999","FriendlyName":"Minutos","AllowanceDescription":"Minutos","UnitType":"minutos","Quota":"1","RemainingQuota":"1","Unlimited":"Y","EndTime":"2026-11-02T23:59:59"}]}}]}"#
+        let shareBody = #"{"data":[{"Container":[{"name":"Internet","inclMgBucket":"20.00","disMgBucket":"12.50"}]}]}"#
+        http.routes = [
+            "/": (200, "<meta name=\"__sk\" content=\"\(sk)\">", [:]),
+            "/api/users/fetchUserBalances": (200, JSON.string(["encrypted_data": try CryptoJSAES.encrypt(JSON.string(servicePlanOnlyVoice), passphrase: sk)]), [:]),
+            "/api/att/smart-limit/get-share": (200, JSON.string(["encrypted_data": try CryptoJSAES.encrypt(JSON.string(shareBody), passphrase: sk)]), [:]),
+        ]
+        let e = try await ATTClient(baseURL: URL(string: "https://fake/")!, makeHTTP: { http }, clock: { fixedNow })
+            .fetchUsage(phone: "5512345678", password: sessionSecret)
+        XCTAssertEqual(e.totalMB, 20480)
+        XCTAssertEqual(e.availableMB, 12800)
+        XCTAssertEqual(e.daysLeft, 14)
+        XCTAssertEqual(e.cutoffDate, "2 de noviembre")
+        XCTAssertEqual(e.planName, "AT&T Compártelo")
+    }
+
+    func testBotProtection403ReportsSessionExpired() async {
+        let sk = "k"
+        let http = FakeHTTP()
+        http.routes = [
+            "/": (200, "<meta name=\"__sk\" content=\"\(sk)\">", [:]),
+            "/api/auth/login": (403, "The requested URL was rejected for Bot Protection.", [:]),
+        ]
+        do {
+            _ = try await ATTClient(baseURL: URL(string: "https://fake/")!, makeHTTP: { http }).fetchUsage(phone: "5512345678", password: "pass")
+            XCTFail()
+        } catch {
+            guard case .sessionExpired = error as? CarrierError else { return XCTFail("\(error)") }
+        }
+    }
+
     func testRejectedLoginIsInvalidCredentials() async {
         let sk = "k"
         let http = FakeHTTP()

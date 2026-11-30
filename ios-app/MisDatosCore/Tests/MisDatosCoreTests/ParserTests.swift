@@ -305,6 +305,72 @@ final class ATTTests: XCTestCase {
         XCTAssertEqual(e.planName, "AT&T Go Inventado")
     }
 
+    func testDoubleEncodedEncryptedResponseDecoding() throws {
+        let key = "3a3349dae2b56a533a32c604"
+        // El BFF real de AT&T cifra un JSON doblemente serializado (JSON.stringify sobre un string JSON).
+        let doubleEncoded = JSON.string(#"{"token":"jwt-real","userInfo":{"subscriber_type":99}}"#)
+        let enc = try CryptoJSAES.encrypt(doubleEncoded, passphrase: key)
+        let body = JSON.data(["encrypted_data": enc])
+        let decoded = ATTClient.decodeResponse(body, key: key)
+        XCTAssertEqual(decoded?.str("token"), "jwt-real")
+        XCTAssertEqual(decoded?.obj("userInfo")?.num("subscriber_type"), 99)
+    }
+
+    func testAmdocsPrepaidAndFenixSchemas() throws {
+        let amdocs = JSON.object("""
+        {"userBalances":[{"ServicePlan":{"ProductRatePlanName":"AT&T Más","prepaidBalanceAmount":"150.00",
+          "allowances":[
+            {"AllowanceID":"20001","FriendlyName":"AT&T Más","AllowanceDescription":"Paquete","UnitType":"ocurrencia","Quota":"1","RemainingQuota":"1","Unlimited":"N","EndTime":"2026-10-29T23:59:59"},
+            {"AllowanceID":"20002","FriendlyName":"Datos Incluidos","AllowanceDescription":"Internet libre","UnitType":"MBytes","Quota":"3072","RemainingQuota":"2048","UtilizedQuota":"1024","Unlimited":0,"EndTime":"2026-10-29T23:59:59"},
+            {"AllowanceID":"20006","FriendlyName":"Minutos","AllowanceDescription":"Minutos","UnitType":"minutos","Quota":"1","RemainingQuota":"1","Unlimited":1,"EndTime":"2026-10-29T23:59:59"}
+          ]}}]}
+        """)!
+        let e1 = try ATTParser.parse(amdocs, now: fixedNow, zone: utc)
+        XCTAssertEqual(e1.totalMB, 3072)
+        XCTAssertEqual(e1.availableMB, 2048)
+        XCTAssertEqual(e1.daysLeft, 10)
+        XCTAssertEqual(e1.cutoffDate, "29 de octubre")
+
+        let fenix = JSON.object("""
+        {"fenixBalances":{"responseSubscriber":{"freeUnits":[
+          {"name":"Free Units","freeUnit":{"totalAmt":5120,"unusedAmt":3072}},
+          {"name":"Free Units 2","freeUnit":{"totalAmt":1024,"unusedAmt":1024}},
+          {"name":"Voice","freeUnit":{"totalAmt":500,"unusedAmt":500}}
+        ]}}}
+        """)!
+        let e2 = try ATTParser.parse(fenix, now: fixedNow, zone: utc)
+        XCTAssertEqual(e2.totalMB, 6144)
+        XCTAssertEqual(e2.availableMB, 4096)
+        XCTAssertEqual(e2.consumedMB, 2048)
+    }
+
+    func testLongUnitNamesAddOnWithoutQuotaAndComparteloShare() throws {
+        // AT&T devuelve "megabytes", "kilobytes", "gigabytes" y "bytes" en producción (`dataToGB` de att_main.js),
+        // y en paquetes adicionales `Quota` puede venir en 0 o ausente.
+        let json = JSON.object("""
+        {"userBalances":[{"ServicePlan":{"ProductRatePlanName":"AT&T Compártelo","remainCutOffDays":"12",
+          "allowances":[
+            {"AllowanceID":"10","FriendlyName":"Bono Megas","AllowanceDescription":"Internet libre","UnitType":"megabytes","Quota":"0","RemainingQuota":"512","UtilizedQuota":"512","Unlimited":"N","EndTime":"2026-10-31 00:00:00"},
+            {"AllowanceID":"11","FriendlyName":"Bono Bytes","AllowanceDescription":"Datos con redes","UnitType":"bytes","Quota":"1073741824","RemainingQuota":"536870912","UtilizedQuota":"536870912","Unlimited":"N","EndTime":"2026-10-31T23:59:59"},
+            {"AllowanceID":"12","FriendlyName":"Bono GB","AllowanceDescription":"Datos","UnitType":"gigabytes","Quota":"2","RemainingQuota":"1.5","UtilizedQuota":"0.5","Unlimited":"N","EndTime":"2026-10-31T23:59:59"},
+            {"AllowanceID":"13","FriendlyName":"Bono KB","AllowanceDescription":"Datos","UnitType":"kilobytes","Quota":"1048576","RemainingQuota":"524288","UtilizedQuota":"524288","Unlimited":"N","EndTime":"2026-10-31T23:59:59"}
+          ]}}]}
+        """)!
+        let shareJson = JSON.object("""
+        {"data":[{"Container":[{"name":"Internet","inclMgBucket":"10.00","disMgBucket":"7.50"}]}]}
+        """)!
+        let shareBucket = try XCTUnwrap(ATTParser.parseShareBucket(shareJson))
+        XCTAssertEqual(shareBucket.totalMB, 10240)
+        XCTAssertEqual(shareBucket.availableMB, 7680)
+
+        let e = try ATTParser.parse(json, sharedBucket: shareBucket, now: fixedNow, zone: utc)
+        // 10240 (share) + 1024 (megabytes sin Quota) + 1024 (bytes) + 2048 (gigabytes) + 1024 (kilobytes) = 15360 MB
+        XCTAssertEqual(e.totalMB, 15360, accuracy: 0.01)
+        // 7680 + 512 + 512 + 1536 + 512 = 10752 MB
+        XCTAssertEqual(e.availableMB, 10752, accuracy: 0.01)
+        XCTAssertEqual(e.daysLeft, 12)
+    }
+
     func testNoAllowancesThrows() {
         XCTAssertThrowsError(try ATTParser.parse(["userBalances": [String: Any]()]))
     }

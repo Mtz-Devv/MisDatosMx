@@ -1,7 +1,7 @@
 import MisDatosCore
 import SwiftUI
 
-/// Agregar o editar una línea: compañía, apodo, número y contraseña (o sesión de Movistar).
+/// Agregar o editar una línea: compañía, apodo, número y contraseña (o sesión web de Movistar / AT&T).
 struct LineEditorView: View {
     let account: Account?
     @EnvironmentObject private var model: AppModel
@@ -11,8 +11,9 @@ struct LineEditorView: View {
     @State private var alias = ""
     @State private var phone = ""
     @State private var password = ""
-    @State private var movistarToken: String?
+    @State private var webToken: String?
     @State private var showMovistarLogin = false
+    @State private var showATTLogin = false
     @State private var error: String?
     @State private var saving = false
 
@@ -24,6 +25,10 @@ struct LineEditorView: View {
                         ForEach(Carrier.allCases) { Text($0.displayName).tag($0) }
                     }
                     .pickerStyle(.segmented)
+                    .onChange(of: carrier) { _, _ in
+                        webToken = nil
+                        error = nil
+                    }
                 }
                 Section("Línea") {
                     TextField("Apodo (ej. Mía, Esposa)", text: $alias)
@@ -38,18 +43,26 @@ struct LineEditorView: View {
                         Text("Se guarda en el Keychain del iPhone y solo se envía a \(carrier.displayName).")
                     }
                 case .none:
-                    Section {} footer: {
-                        Text("Bait entrega el consumo solo con el número, sin contraseña. Cualquiera que conozca tu número puede consultarlo en mibait.com; esta app no cambia eso.")
-                    }
+                    EmptyView()
                 case .webSession:
-                    Section {
-                        SecureField(account == nil ? "Contraseña de Mi Movistar (opcional, para auto-renovar)" : "Contraseña (vacío = conservar guardada)", text: $password)
-                            .textContentType(.password)
-                        Button(movistarToken == nil ? "Iniciar sesión en Movistar" : "Sesión capturada ✓ (volver a iniciar)") {
-                            showMovistarLogin = true
+                    if carrier == .movistar {
+                        Section {
+                            SecureField(account == nil ? "Contraseña de Mi Movistar (opcional, para auto-renovar)" : "Contraseña (vacío = conservar guardada)", text: $password)
+                                .textContentType(.password)
+                            Button(webToken == nil ? "Iniciar sesión en Movistar" : "Sesión capturada ✓ (volver a iniciar)") {
+                                showMovistarLogin = true
+                            }
+                        } footer: {
+                            Text("Si escribes tu contraseña se guarda en el Keychain para rellenar y renovar tu sesión automáticamente cuando Movistar la caduque. (Beta)")
                         }
-                    } footer: {
-                        Text("Si escribes tu contraseña se guarda en el Keychain para rellenar y renovar tu sesión automáticamente cuando Movistar la caduque. (Beta)")
+                    } else {
+                        Section {
+                            Button(webToken == nil ? "Iniciar sesión en AT&T" : "Sesión capturada ✓ (volver a iniciar)") {
+                                showATTLogin = true
+                            }
+                        } footer: {
+                            Text("AT&T protege su inicio de sesión contra bots: inicia sesión una vez en su portal dentro de la app. El widget actualizará tu consumo automáticamente mientras tu sesión siga activa.")
+                        }
                     }
                 }
                 if let error {
@@ -69,8 +82,14 @@ struct LineEditorView: View {
                     phone: phone,
                     password: password.isEmpty ? (account.flatMap { model.repo.accounts.webPassword($0.id) } ?? "") : password
                 ) { token in
-                    movistarToken = token
+                    webToken = token
                     showMovistarLogin = false
+                }
+            }
+            .sheet(isPresented: $showATTLogin) {
+                ATTLoginView(phone: phone) { sessionSecret in
+                    webToken = sessionSecret
+                    showATTLogin = false
                 }
             }
             .onAppear {
@@ -88,19 +107,25 @@ struct LineEditorView: View {
         guard digits.count == 10 else { error = "Escribe el número a 10 dígitos"; return }
         let item = Account(id: account?.id ?? UUID().uuidString,
                            alias: alias.trimmingCharacters(in: .whitespaces).isEmpty ? "Mi línea" : alias, phone: digits, carrier: carrier)
-        if carrier == .movistar && movistarToken == nil && (account?.carrier != .movistar || model.repo.accounts.secret(item.id) == nil) {
+        if carrier == .movistar && webToken == nil && (account?.carrier != .movistar || model.repo.accounts.secret(item.id) == nil) {
             if !password.isEmpty {
-                // Escribió su contraseña pero aún no abrió el portal: lo abrimos para que se rellene y capture el token sola.
                 showMovistarLogin = true
                 return
             }
             error = "Inicia sesión en Movistar para guardar la línea"
             return
         }
+        if carrier == .att && webToken == nil {
+            let existingSecret = (account?.carrier == .att) ? model.repo.accounts.secret(item.id) : nil
+            if !ATTClient.hasValidStoredSession(existingSecret) {
+                showATTLogin = true
+                return
+            }
+        }
         let secret: String? = switch carrier.credential {
         case .password: password
         case .none: nil
-        case .webSession: movistarToken
+        case .webSession: webToken
         }
         do {
             saving = true

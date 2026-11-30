@@ -301,3 +301,214 @@ enum MovistarSilentRelogin {
         }
     }
 }
+
+// MARK: - Inicio de sesión web en Mi AT&T (F5 Bot Protection en /api/auth/login)
+
+/// Abre el portal oficial de Mi AT&T (`miattweb.att.com.mx/login`) para que el usuario inicie sesión directamente
+/// y captura el JWT de sesión + `subscriber_type` sin mostrarlos ni escribirlos en logs.
+struct ATTLoginView: View {
+    var phone: String = ""
+    var onSession: (String) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                Text("Inicia sesión en Mi AT&T. En cuanto entres a tu cuenta, la app guardará tu sesión y regresará sola.")
+                    .font(.footnote).foregroundStyle(.secondary).padding()
+                ATTWebView(phone: phone, onSession: onSession)
+            }
+            .navigationTitle("Mi AT&T")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { dismiss() } } }
+        }
+    }
+}
+
+struct ATTWebView: UIViewRepresentable {
+    /// El portal Mi AT&T usa `useHash: true` y carga `LoginModule` directamente en la raíz (`/`).
+    static let loginURL = URL(string: "https://miattweb.att.com.mx/")!
+    var phone: String = ""
+    var onSession: (String) -> Void
+
+    /// Escucha respuestas de autenticación y escrituras en `localStorage` (`AUTH_TOKEN` + `userInfo`)
+    /// junto con `<meta name="__sk">` para reconstruir el JWT en Swift.
+    static let captureScript = """
+    (function () {
+      function getSk() {
+        try {
+          var m = document.querySelector('meta[name="__sk"]');
+          if (m && m.getAttribute('content')) return m.getAttribute('content');
+          if (window.__sk) return String(window.__sk);
+        } catch (e) {}
+        return '';
+      }
+      function getUserInfo() {
+        try { return (window.localStorage && localStorage.getItem('userInfo')) || ''; } catch (e) { return ''; }
+      }
+      function postPayload(payload) {
+        try { window.webkit.messageHandlers.misdatosAtt.postMessage(payload); } catch (e) {}
+      }
+      function isAuthEndpoint(url) {
+        var u = String(url || '');
+        return u.indexOf('/api/auth/login') !== -1 || u.indexOf('/api/util/validateATTMEXOTP') !== -1;
+      }
+      function isBalanceEndpoint(url) {
+        var u = String(url || '');
+        return u.indexOf('/api/users/fetchUserBalances') !== -1 || u.indexOf('/api/att/users/fetchFenixBalances') !== -1;
+      }
+      function handleResponse(url, status, text) {
+        if (status !== 200) return;
+        if (isAuthEndpoint(url) && text) {
+          setTimeout(function () {
+            postPayload({
+              type: 'loginResponse',
+              body: String(text),
+              authToken: (window.localStorage && localStorage.getItem('AUTH_TOKEN')) || '',
+              sk: getSk(),
+              userInfo: getUserInfo()
+            });
+          }, 150);
+        } else if (isBalanceEndpoint(url)) {
+          var tok = (window.localStorage && localStorage.getItem('AUTH_TOKEN')) || '';
+          if (tok) {
+            postPayload({
+              type: 'activeSession',
+              authToken: tok,
+              sk: getSk(),
+              userInfo: getUserInfo()
+            });
+          }
+        }
+      }
+      try {
+        var origSetItem = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+          origSetItem.apply(this, arguments);
+          if (key === 'AUTH_TOKEN' && value) {
+            // Espera breve para que Angular termine de guardar también `userInfo` (`subscriber_type`).
+            setTimeout(function () {
+              postPayload({
+                type: 'storageToken',
+                authToken: String(value),
+                sk: getSk(),
+                userInfo: getUserInfo()
+              });
+            }, 450);
+          } else if (key === 'userInfo' && value) {
+            var tok = (window.localStorage && localStorage.getItem('AUTH_TOKEN')) || '';
+            if (tok) {
+              postPayload({
+                type: 'storageToken',
+                authToken: tok,
+                sk: getSk(),
+                userInfo: String(value)
+              });
+            }
+          }
+        };
+      } catch (e) {}
+      var origFetch = window.fetch;
+      if (origFetch) {
+        window.fetch = function (input) {
+          var url = (input && input.url) || input;
+          return origFetch.apply(this, arguments).then(function (resp) {
+            try { resp.clone().text().then(function (t) { handleResponse(url, resp.status, t); }); } catch (e) {}
+            return resp;
+          });
+        };
+      }
+      var open = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function (method, url) {
+        this.__misdatosAttUrl = url;
+        this.addEventListener('load', function () {
+          try { handleResponse(this.__misdatosAttUrl, this.status, this.responseText); } catch (e) {}
+        });
+        return open.apply(this, arguments);
+      };
+    })();
+    """
+
+    /// Pre-rellena únicamente el número a 10 dígitos si ya se capturó en el formulario (sin enviar automáticamente).
+    static func prefillPhoneScript(phone: String) -> String? {
+        let digits = Phone.normalize(phone)
+        guard digits.count == 10,
+              let phoneJSON = try? String(data: JSONEncoder().encode(digits), encoding: .utf8) else { return nil }
+        return """
+        (function () {
+          if (window.__misdatosAttPhoneFilled) return;
+          var phone = \(phoneJSON);
+          function tryFillPhone() {
+            if (window.__misdatosAttPhoneFilled) return;
+            var el = document.querySelector('input[type="tel"], input[maxlength="10"], input[name*="msisdn" i], input[name*="phone" i], input[type="text"]:not([readonly])');
+            if (!el || el.value) return;
+            var setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
+            if (setter && setter.set) setter.set.call(el, phone); else el.value = phone;
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+            window.__misdatosAttPhoneFilled = true;
+          }
+          tryFillPhone();
+          setTimeout(tryFillPhone, 600);
+          setTimeout(tryFillPhone, 1500);
+        })();
+        """
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(phone: phone, onSession: onSession)
+    }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .default()
+        config.userContentController.add(context.coordinator, name: "misdatosAtt")
+        config.userContentController.addUserScript(WKUserScript(source: Self.captureScript, injectionTime: .atDocumentStart,
+                                                                forMainFrameOnly: false))
+        let web = WKWebView(frame: .zero, configuration: config)
+        web.navigationDelegate = context.coordinator
+        web.load(URLRequest(url: Self.loginURL))
+        return web
+    }
+
+    func updateUIView(_ uiView: WKWebView, context: Context) {}
+
+    static func dismantleUIView(_ uiView: WKWebView, coordinator: Coordinator) {
+        uiView.configuration.userContentController.removeScriptMessageHandler(forName: "misdatosAtt")
+    }
+
+    final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
+        let phone: String
+        let onSession: (String) -> Void
+        private var delivered = false
+
+        init(phone: String, onSession: @escaping (String) -> Void) {
+            self.phone = phone
+            self.onSession = onSession
+        }
+
+        func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            guard !delivered, let dict = message.body as? [String: Any] else { return }
+            let authToken = dict["authToken"] as? String
+            let bodyText = dict["body"] as? String
+            let sk = dict["sk"] as? String
+            let userInfo = dict["userInfo"] as? String
+
+            if let encoded = ATTClient.encodeWebSession(
+                authTokenEncrypted: authToken,
+                loginResponseBody: bodyText.map { Data($0.utf8) },
+                sessionKey: sk,
+                userInfoJSON: userInfo
+            ) {
+                delivered = true
+                DispatchQueue.main.async { self.onSession(encoded) }
+            }
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            if !delivered, let script = ATTWebView.prefillPhoneScript(phone: phone) {
+                webView.evaluateJavaScript(script, completionHandler: nil)
+            }
+        }
+    }
+}

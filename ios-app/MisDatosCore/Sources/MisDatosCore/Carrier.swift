@@ -6,7 +6,7 @@ public enum CredentialKind: String, Codable, Sendable {
     case password
     /// Solo el número (Bait).
     case none
-    /// Iniciar sesión en su portal dentro de la app; se guarda el token de sesión (Movistar, por reCAPTCHA).
+    /// Iniciar sesión en su portal dentro de la app; se guarda el token de sesión (Movistar y AT&T, por antibots/reCAPTCHA).
     case webSession
 }
 
@@ -31,8 +31,8 @@ public enum Carrier: String, Codable, CaseIterable, Identifiable, Sendable {
 
     public var credential: CredentialKind {
         switch self {
-        case .telcel, .bait, .att: .password
-        case .movistar: .webSession
+        case .telcel, .bait: .password
+        case .movistar, .att: .webSession
         }
     }
 
